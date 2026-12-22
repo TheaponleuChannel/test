@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Will You Be My Girlfriend? 💖</title>
+    <style>
+        /* ==========================================================================
+           1. Base Reset & iPhone / iOS Safari Safe-Area Layout
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #ffe4ec 0%, #ffd1dc 35%, #f9d8ff 70%, #ffe8d6 100%);
+            background-size: 300% 300%;
+            animation: gradientShift 14s ease infinite;
+            color: #3b2330;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ==========================================================================
+           2. Decorative Background Layer (Strictly Non-Interactive, z-index: 0)
+           ========================================================================== */
+        #bgEffects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -48px;
+            pointer-events: none;
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translate3d(var(--drift, 24px), -112vh, 0) rotate(var(--rot, 20deg)) scale(1.08);
+                opacity: 0;
+            }
+        }
+
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            color: rgba(244, 63, 94, 0.35);
+            animation: twinkle 3.2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.75) rotate(0deg); }
+            50% { opacity: 0.85; transform: scale(1.2) rotate(45deg); }
+        }
+
+        /* ==========================================================================
+           3. Celebration Canvas (z-index: 900, Strictly pointer-events: none)
+           ========================================================================== */
+        #celebrationCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 900;
+        }
+
+        /* ==========================================================================
+           4. Main Interactive Card (z-index: 10, Hardware Accelerated)
+           ========================================================================== */
+        #mainCard {
+            position: relative;
+            z-index: 10;
+            transform: translateZ(0);
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid rgba(255, 255, 255, 0.98);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px -12px rgba(244, 63, 94, 0.28), 0 4px 14px rgba(0, 0, 0, 0.04);
+            padding: clamp(20px, 5vw, 34px) clamp(18px, 5vw, 30px);
+            text-align: center;
+            animation: cardPopIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.94); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        .top-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #ffe4eb;
+            color: #e11d48;
+            font-size: clamp(12px, 3.2vw, 13.5px);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin-bottom: 12px;
+        }
+
+        /* ==========================================================================
+           5. Expressive Inline SVG Bear & Animations
+           ========================================================================== */
+        .bear-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px auto 12px;
+            height: clamp(128px, 38vw, 178px);
+        }
+
+        .character-glow {
+            position: absolute;
+            width: clamp(110px, 32vw, 150px);
+            height: clamp(110px, 32vw, 150px);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 113, 133, 0.35) 0%, rgba(251, 113, 133, 0) 70%);
+            transition: background 0.4s ease;
+            pointer-events: none;
+        }
+
+        .character-glow.is-sad {
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.38) 0%, rgba(96, 165, 250, 0) 70%);
+        }
+
+        .character-glow.is-ecstatic {
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.45) 0%, rgba(244, 63, 94, 0) 70%);
+        }
+
+        #bearSvg {
+            width: clamp(120px, 36vw, 170px);
+            height: clamp(120px, 36vw, 170px);
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 8px 14px rgba(140, 88, 58, 0.16));
+        }
+
+        .bear-hopeful { animation: gentleBob 3s ease-in-out infinite; }
+        .bear-sad { animation: sadShiver 0.32s ease-in-out infinite; }
+        .bear-ecstatic { animation: happyJump 0.85s ease-in-out infinite; }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        @keyframes sadShiver {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-2.5px) rotate(-1.2deg); }
+            75% { transform: translateX(2.5px) rotate(1.2deg); }
+        }
+
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-14px) scale(1.05); }
+            60% { transform: translateY(-10px) scale(1.03); }
+        }
+
+        .animate-heartbeat {
+            transform-origin: 110px 146px;
+            animation: heartBeat 1.45s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            20% { transform: scale(1.18); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.13); }
+        }
+
+        .tear-drop {
+            animation: tearFall 1.05s ease-in infinite;
+        }
+
+        .tear-drop-delayed {
+            animation: tearFall 1.05s ease-in 0.52s infinite;
+        }
+
+        @keyframes tearFall {
+            0% { transform: translateY(0); opacity: 0.95; }
+            80% { opacity: 0.9; }
+            100% { transform: translateY(26px); opacity: 0; }
+        }
+
+        /* ==========================================================================
+           6. Typography & Views
+           ========================================================================== */
+        .headline {
+            font-family: Georgia, "Times New Roman", "Apple Chancery", serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: clamp(24px, 6.8vw, 34px);
+            line-height: 1.22;
+            color: #e11d48;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 8px rgba(225, 29, 72, 0.12);
+        }
+
+        .subtitle {
+            font-size: clamp(14px, 3.8vw, 16px);
+            line-height: 1.55;
+            color: #5b4752;
+            font-weight: 500;
+            margin-bottom: 24px;
+            padding: 0 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           7. Bulletproof iPhone / Touchscreen Buttons
+           ========================================================================== */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-appearance: none;
+            appearance: none;
+            user-select: none;
+            -webkit-user-select: none;
+            border: none;
+            outline: none;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (min-width: 420px) {
+            .btn-group-row {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+
+        .btn-yes {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 26px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 55%, #f43f5e 100%);
+            color: #ffffff;
+            font-size: clamp(16px, 4.4vw, 18px);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px -6px rgba(244, 63, 94, 0.55);
+            animation: yesPulse 2.2s infinite;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.96);
+            filter: brightness(0.96);
+        }
+
+        @keyframes yesPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5), 0 10px 24px -6px rgba(244, 63, 94, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(244, 63, 94, 0), 0 14px 28px -6px rgba(244, 63, 94, 0.65);
+            }
+        }
+
+        .btn-no {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            color: #64748b;
+            border: 1.5px solid #e2e8f0;
+            font-size: clamp(14.5px, 4vw, 16px);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .btn-no:active {
+            transform: scale(0.96);
+            background: #e2e8f0;
+        }
+
+        @media (min-width: 420px) {
+            .btn-group-row .btn-yes,
+            .btn-group-row .btn-no {
+                width: auto;
+                min-width: 140px;
+            }
+        }
+
+        /* Celebration View Elements */
+        .promise-box {
+            background: #fff1f2;
+            border: 1.5px solid #fecdd3;
+            border-radius: 18px;
+            padding: 14px 16px;
+            color: #be123c;
+            font-size: clamp(13.5px, 3.6vw, 15px);
+            line-height: 1.5;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tag-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tag-pink { background: #fce7f3; color: #db2777; }
+        .tag-rose { background: #ffe4e6; color: #e11d48; }
+        .tag-amber { background: #fef3c7; color: #b45309; }
+
+        .btn-replay {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            min-height: 44px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #e11d48;
+            border: 1.5px solid #fecdd3;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(244, 63, 94, 0.1);
+            transition: transform 0.18s ease;
+        }
+
+        .btn-replay:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================================================
+           8. Infinite Upset Confirmation Modal (z-index: 1000, iOS-Safe)
+           ========================================================================== */
+        #upsetModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            background: rgba(24, 15, 25, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+        }
+
+        #upsetModal.is-open {
+            display: flex;
+        }
+
+        #modalBox {
+            position: relative;
+            transform: translateZ(0);
+            width: 100%;
+            max-width: 360px;
+            max-height: 86dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #ffffff;
+            border: 2px solid #fecdd3;
+            border-radius: 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+            padding: 24px 20px 22px;
+            text-align: center;
+        }
+
+        .modal-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 7px;
+            background: linear-gradient(90deg, #fb7185, #ec4899, #f43f5e);
+        }
+
+        .attempt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #ffe4e6;
+            color: #e11d48;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+
+        .modal-emoji-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px 0 8px;
+            min-height: 68px;
+        }
+
+        #modalEmoji {
+            font-size: clamp(48px, 14vw, 60px);
+            line-height: 1;
+            transition: transform 0.2s ease;
+        }
+
+        /* Teardrop Burst Particles inside Modal */
+        .modal-tear-burst {
+            position: absolute;
+            font-size: 16px;
+            pointer-events: none;
+            animation: modalTearPop 0.65s ease-out forwards;
+        }
+
+        @keyframes modalTearPop {
+            0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+            100% { transform: translate(var(--tx, 20px), var(--ty, -25px)) scale(1.1); opacity: 0; }
+        }
+
+        #modalTitle {
+            font-size: clamp(18px, 5vw, 22px);
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        #modalMessage {
+            font-size: clamp(14px, 3.8vw, 15.5px);
+            color: #4b5563;
+            line-height: 1.5;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        #escapeHint {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #e11d48;
+            background: #fff1f2;
+            border-radius: 10px;
+            padding: 6px 10px;
+            margin-bottom: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        #modalYesBtn {
+            max-width: 100%;
+            transition: transform 0.2s ease, font-size 0.2s ease, padding 0.2s ease;
+        }
+
+        #modalStillNoBtn {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: #f3f4f6;
+            color: #64748b;
+            border: 1.5px solid #e2e8f0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #modalStillNoBtn:active {
+            transform: scale(0.96);
+            background: #e2e8f0;
+        }
+
+        /* Modal Entrance & Dramatic Shake */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.86); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        .animate-modal-pop {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes modalShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            15% { transform: translate3d(-10px, 0, 0) rotate(-1.4deg); }
+            30% { transform: translate3d(9px, 0, 0) rotate(1.4deg); }
+            45% { transform: translate3d(-7px, 0, 0) rotate(-1deg); }
+            60% { transform: translate3d(5px, 0, 0) rotate(1deg); }
+            75% { transform: translate3d(-3px, 0, 0) rotate(-0.5deg); }
+        }
+
+        .animate-shake {
+            animation: modalShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Decorative Background Layer (z-index: 0, pointer-events: none) -->
+    <div id="bgEffects" aria-hidden="true"></div>
+
+    <!-- Celebration Fireworks & Hearts Canvas (z-index: 900, pointer-events: none) -->
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+    <!-- Main Interactive Proposal Card (z-index: 10) -->
+    <main id="mainCard">
+        <div id="topBadge" class="top-badge">
+            <span>💌</span>
+            <span>A Special Question For You</span>
+        </div>
+
+        <!-- Expressive Inline SVG Bear -->
+        <div class="bear-stage">
+            <div id="characterGlow" class="character-glow"></div>
+            <svg id="bearSvg" viewBox="0 0 220 200" class="bear-hopeful" role="img" aria-label="Cute animated bear">
+                <!-- Ears -->
+                <circle cx="62" cy="54" r="24" fill="#d49a79" stroke="#8c583a" stroke-width="3.5"/>
+                <circle cx="62" cy="54" r="12" fill="#f7c6c7"/>
+                <circle cx="158" cy="54" r="24" fill="#d49a79" stroke="#8c583a" stroke-width="3.5"/>
+                <circle cx="158" cy="54" r="12" fill="#f7c6c7"/>
+
+                <!-- Body -->
+                <ellipse cx="110" cy="158" rx="52" ry="38" fill="#d49a79" stroke="#8c583a" stroke-width="3.5"/>
+                <ellipse cx="110" cy="162" rx="32" ry="24" fill="#f5dfd1"/>
+
+                <!-- Head -->
+                <ellipse cx="110" cy="100" rx="60" ry="52" fill="#d49a79" stroke="#8c583a" stroke-width="3.5"/>
+
+                <!-- Muzzle & Nose -->
+                <ellipse cx="110" cy="114" rx="22" ry="16" fill="#f5dfd1"/>
+                <ellipse cx="110" cy="107" rx="8" ry="5.5" fill="#5c3622"/>
+
+                <!-- Blushing Cheeks -->
+                <ellipse cx="72" cy="112" rx="11" ry="6.5" fill="#ff7aa2" opacity="0.65"/>
+                <ellipse cx="148" cy="112" rx="11" ry="6.5" fill="#ff7aa2" opacity="0.65"/>
+
+                <!-- STATE 1: HOPEFUL -->
+                <g id="faceHopeful">
+                    <circle cx="84" cy="95" r="7.5" fill="#3b2314"/>
+                    <circle cx="81.5" cy="92.5" r="2.6" fill="#ffffff"/>
+                    <circle cx="86" cy="97.5" r="1.2" fill="#ffffff"/>
+
+                    <circle cx="136" cy="95" r="7.5" fill="#3b2314"/>
+                    <circle cx="133.5" cy="92.5" r="2.6" fill="#ffffff"/>
+                    <circle cx="138" cy="97.5" r="1.2" fill="#ffffff"/>
+
+                    <path d="M 102 117 Q 110 124 118 117" fill="none" stroke="#5c3622" stroke-width="3" stroke-linecap="round"/>
+
+                    <circle cx="84" cy="154" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+                    <circle cx="136" cy="154" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+                    <path class="animate-heartbeat" d="M110 166 C110 166 90 152 90 139 C90 131 96 126 103 126 C107 126 110 129 110 132 C110 129 113 126 117 126 C124 126 130 131 130 139 C130 152 110 166 110 166 Z" fill="#ff4d79" stroke="#c9184a" stroke-width="2"/>
+                </g>
+
+                <!-- STATE 2: SAD / CRYING -->
+                <g id="faceSad" class="hidden">
+                    <path d="M 74 83 Q 84 79 92 86" fill="none" stroke="#5c3622" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 146 83 Q 136 79 128 86" fill="none" stroke="#5c3622" stroke-width="3" stroke-linecap="round"/>
+
+                    <circle cx="84" cy="97" r="7" fill="#3b2314"/>
+                    <circle cx="82" cy="95" r="2.8" fill="#ffffff"/>
+                    <circle cx="136" cy="97" r="7" fill="#3b2314"/>
+                    <circle cx="134" cy="95" r="2.8" fill="#ffffff"/>
+
+                    <path class="tear-drop" d="M 80 105 Q 76 113 80 117 Q 84 113 80 105 Z" fill="#60a5fa"/>
+                    <path class="tear-drop-delayed" d="M 140 105 Q 136 113 140 117 Q 144 113 140 105 Z" fill="#60a5fa"/>
+
+                    <path d="M 100 123 Q 110 114 120 123" fill="none" stroke="#5c3622" stroke-width="3" stroke-linecap="round"/>
+
+                    <circle cx="82" cy="144" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+                    <circle cx="138" cy="144" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+
+                    <text x="166" y="84" font-size="24">💔</text>
+                </g>
+
+                <!-- STATE 3: ECSTATIC / CELEBRATING -->
+                <g id="faceEcstatic" class="hidden">
+                    <path d="M 75 97 Q 84 86 93 97" fill="none" stroke="#3b2314" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M 127 97 Q 136 86 145 97" fill="none" stroke="#3b2314" stroke-width="3.8" stroke-linecap="round"/>
+
+                    <path d="M 99 116 Q 110 130 121 116 Z" fill="#ff5c8a" stroke="#5c3622" stroke-width="2.5" stroke-linejoin="round"/>
+
+                    <circle cx="62" cy="134" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+                    <circle cx="158" cy="134" r="13" fill="#d49a79" stroke="#8c583a" stroke-width="3"/>
+
+                    <text x="30" y="88" font-size="22">💖</text>
+                    <text x="168" y="82" font-size="22">💕</text>
+                    <text x="98" y="34" font-size="22">✨</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Question View -->
+        <div id="questionView">
+            <h1 class="headline">Will you be my girlfriend?</h1>
+            <p class="subtitle">
+                Every moment with you feels like magic. I'd love to make it official and cherish you every single day. 💕
+            </p>
+            <div class="btn-group btn-group-row">
+                <button id="yesBtn" type="button" class="btn-yes">Yes! 💖</button>
+                <button id="noBtn" type="button" class="btn-no">No 😢</button>
+            </div>
+        </div>
+
+        <!-- Celebration View -->
+        <div id="celebrationView" class="hidden">
+            <h1 class="headline">Yay!! She Said Yes! 💖✨</h1>
+            <p class="subtitle">
+                You just made me the happiest person in the entire world!
+            </p>
+            <div class="promise-box">
+                "I promise to always make you smile, share my fries with you, and love you endlessly." 🍓🧸💕
+            </div>
+            <div class="tag-row">
+                <span class="tag-pill tag-pink">Officially Together 💑</span>
+                <span class="tag-pill tag-rose">Forever &amp; Always ♾️</span>
+                <span class="tag-pill tag-amber">Best Day Ever ✨</span>
+            </div>
+            <button id="replayBtn" type="button" class="btn-replay">↺ Replay Moment</button>
+        </div>
+    </main>
+
+    <!-- Infinite Upset Confirmation Modal (z-index: 1000) -->
+    <div id="upsetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div id="modalBox">
+            <div class="modal-accent"></div>
+
+            <div class="attempt-badge">
+                <span>💔</span>
+                <span id="attemptCounter">Heartbreak attempts: 1</span>
+            </div>
+
+            <div id="modalEmojiWrap" class="modal-emoji-wrap">
+                <div id="modalEmoji">🥺</div>
+            </div>
+
+            <h2 id="modalTitle">Are you REALLY sure?</h2>
+            <p id="modalMessage">My little heart is already starting to crack... please give me a chance! 💔</p>
+
+            <p id="escapeHint" class="hidden">Nice try! There's no escaping—only "Yes" works! 🥺</p>
+
+            <div class="modal-actions">
+                <button id="modalYesBtn" type="button" class="btn-yes">Okay, YES! 💕</button>
+                <button id="modalStillNoBtn" type="button">Still No 💔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ES5-Compatible Vanilla JavaScript for 100% iOS Safari Reliability -->
+    <script>
+        (function () {
+            'use strict';
+
+            // --- DOM References ---
+            var bgEffects = document.getElementById('bgEffects');
+            var bearSvg = document.getElementById('bearSvg');
+            var characterGlow = document.getElementById('characterGlow');
+            var faceHopeful = document.getElementById('faceHopeful');
+            var faceSad = document.getElementById('faceSad');
+            var faceEcstatic = document.getElementById('faceEcstatic');
+
+            var topBadge = document.getElementById('topBadge');
+            var questionView = document.getElementById('questionView');
+            var celebrationView = document.getElementById('celebrationView');
+
+            var yesBtn = document.getElementById('yesBtn');
+            var noBtn = document.getElementById('noBtn');
+            var replayBtn = document.getElementById('replayBtn');
+
+            var upsetModal = document.getElementById('upsetModal');
+            var modalBox = document.getElementById('modalBox');
+            var attemptCounter = document.getElementById('attemptCounter');
+            var modalEmojiWrap = document.getElementById('modalEmojiWrap');
+            var modalEmoji = document.getElementById('modalEmoji');
+            var modalTitle = document.getElementById('modalTitle');
+            var modalMessage = document.getElementById('modalMessage');
+            var escapeHint = document.getElementById('escapeHint');
+            var modalYesBtn = document.getElementById('modalYesBtn');
+            var modalStillNoBtn = document.getElementById('modalStillNoBtn');
+
+            var canvas = document.getElementById('celebrationCanvas');
+            var ctx = canvas.getContext('2d');
+
+            // --- State ---
+            var noAttempts = 0;
+            var isModalOpen = false;
+            var isCelebrating = false;
+            var celebrationAnimId = null;
+            var particles = [];
+            var activeHearts = 0;
+            var MAX_HEARTS = 14;
+
+            // 12 Escalating, Heartfelt & Funny Pleading Stages (Loops Infinitely)
+            var upsetDialogs = [
+                {
+                    emoji: '🥺',
+                    title: 'Are you REALLY sure?',
+                    message: 'My little heart is already starting to crack... please think about it again! 💔',
+                    yesText: 'Okay, YES! 💕',
+                    noText: 'Still No 💔'
+                },
+                {
+                    emoji: '😢',
+                    title: "Wait, don't do this to me!",
+                    message: 'What if I buy you your favorite food, boba, and snacks whenever you want? 🍕🧋',
+                    yesText: 'Ooh, YES then! 💖',
+                    noText: 'Nope, still no 💔'
+                },
+                {
+                    emoji: '😭',
+                    title: 'My heart is shattering!',
+                    message: 'Look at the little bear crying! Are you really going to make him cry forever? 🧸💧',
+                    yesText: 'Fine, YES!! 💕',
+                    noText: 'Still No 💔'
+                },
+                {
+                    emoji: '🍒',
+                    title: 'Pretty please with a cherry on top?',
+                    message: 'I promise unlimited cuddles, bad jokes, and being your #1 fan every single day! ✨',
+                    yesText: "Yes, I'd love that! 💗",
+                    noText: 'Still saying no 💔'
+                },
+                {
+                    emoji: '🚫',
+                    title: "Error 404: 'No' Not Found!",
+                    message: 'Oops! Our system detected a critical bug: rejecting me is strictly prohibited! 😤💖',
+                    yesText: 'Fix Bug (Tap YES) 💘',
+                    noText: 'Ignore Error 💔'
+                },
+                {
+                    emoji: '😿',
+                    title: "You're breaking my soul...",
+                    message: "I'm going to sit in a corner dramatically staring at the rain if you tap No again. 🌧️",
+                    yesText: "Don't cry! YES! 💕",
+                    noText: 'Let it rain 💔'
+                },
+                {
+                    emoji: '🐶',
+                    title: 'Puppy-dog eyes activated!',
+                    message: 'How can anyone say no to this face?! Just one tiny tap on the pink button... 🥺✨',
+                    yesText: 'Aww okay, YES! 💖',
+                    noText: 'Resist puppy eyes 💔'
+                },
+                {
+                    emoji: '🌹',
+                    title: 'What about a thousand roses?',
+                    message: "Imagine all the cute dates, late-night talks, and memories we're about to make! 🌹✨",
+                    yesText: "Yes! Let's do it! 💖",
+                    noText: 'Still No 💔'
+                },
+                {
+                    emoji: '🧸',
+                    title: 'Even the bear is begging!',
+                    message: "He's holding out his tiny paws just for you. Don't leave us hanging! 🥺💕",
+                    yesText: 'Okay, YES for the bear! 💖',
+                    noText: 'Heartless No 💔'
+                },
+                {
+                    emoji: '🎭',
+                    title: 'Maximum Drama Mode!',
+                    message: 'Tell my family I tried my best... *faints dramatically*... unless you tap YES! 😭💔',
+                    yesText: 'Revive with YES! 💕',
+                    noText: 'Stay dramatic 💔'
+                },
+                {
+                    emoji: '🍫',
+                    title: 'Emergency Chocolate Bribe!',
+                    message: 'Okay, final offer: unlimited hugs, forehead kisses, AND all my snacks! 🍫🍓',
+                    yesText: 'Deal! YES! 💖',
+                    noText: 'Reject snacks 💔'
+                },
+                {
+                    emoji: '♾️',
+                    title: 'I can do this all day!',
+                    message: 'Seriously, this dialog is infinite. I will keep asking you until the end of time! 🕰️💕',
+                    yesText: 'You win, YES! 💘',
+                    noText: 'Try me! 💔'
+                }
+            ];
+
+            // --- 1. Lightweight Background Floating Hearts & Sparkles ---
+            function initBackgroundEffects() {
+                var heartIcons = ['💖', '💕', '💗', '💓', '🌸'];
+                var i;
+
+                for (i = 0; i < 10; i++) {
+                    var sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = '✦';
+                    sparkle.style.left = (Math.random() * 96) + '%';
+                    sparkle.style.top = (Math.random() * 96) + '%';
+                    sparkle.style.fontSize = (10 + Math.random() * 12) + 'px';
+                    sparkle.style.animationDelay = (Math.random() * 3) + 's';
+                    bgEffects.appendChild(sparkle);
+                }
+
+                setInterval(function () {
+                    if (activeHearts >= MAX_HEARTS) {
+                        return;
+                    }
+                    activeHearts++;
+                    var heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+                    heart.style.left = (Math.random() * 94) + '%';
+                    heart.style.fontSize = (14 + Math.random() * 16) + 'px';
+
+                    var duration = 7 + Math.random() * 5;
+                    heart.style.animationDuration = duration + 's';
+                    heart.style.setProperty('--drift', ((Math.random() - 0.5) * 70) + 'px');
+                    heart.style.setProperty('--rot', ((Math.random() - 0.5) * 50) + 'deg');
+
+                    bgEffects.appendChild(heart);
+                    setTimeout(function () {
+                        if (heart.parentNode) {
+                            heart.parentNode.removeChild(heart);
+                        }
+                        activeHearts--;
+                    }, duration * 1000);
+                }, 850);
+            }
+
+            // --- 2. Bear Expression Controller ---
+            function setBearState(state) {
+                faceHopeful.classList.add('hidden');
+                faceSad.classList.add('hidden');
+                faceEcstatic.classList.add('hidden');
+
+                bearSvg.classList.remove('bear-hopeful');
+                bearSvg.classList.remove('bear-sad');
+                bearSvg.classList.remove('bear-ecstatic');
+
+                characterGlow.classList.remove('is-sad');
+                characterGlow.classList.remove('is-ecstatic');
+
+                if (state === 'hopeful') {
+                    faceHopeful.classList.remove('hidden');
+                    bearSvg.classList.add('bear-hopeful');
+                } else if (state === 'sad') {
+                    faceSad.classList.remove('hidden');
+                    bearSvg.classList.add('bear-sad');
+                    characterGlow.classList.add('is-sad');
+                } else if (state === 'ecstatic') {
+                    faceEcstatic.classList.remove('hidden');
+                    bearSvg.classList.add('bear-ecstatic');
+                    characterGlow.classList.add('is-ecstatic');
+                }
+            }
+
+            // --- 3. Infinite Upset Confirmation Modal Logic ---
+            function spawnModalTearBurst() {
+                var drops = ['💧', '💔', '💧', '😢'];
+                var i;
+                for (i = 0; i < drops.length; i++) {
+                    (function (idx) {
+                        var el = document.createElement('span');
+                        el.className = 'modal-tear-burst';
+                        el.textContent = drops[idx];
+                        var angle = (idx / drops.length) * Math.PI * 2 + (Math.random() * 0.5);
+                        var dist = 36 + Math.random() * 24;
+                        el.style.setProperty('--tx', Math.round(Math.cos(angle) * dist) + 'px');
+                        el.style.setProperty('--ty', Math.round(Math.sin(angle) * dist - 10) + 'px');
+                        modalEmojiWrap.appendChild(el);
+                        setTimeout(function () {
+                            if (el.parentNode) {
+                                el.parentNode.removeChild(el);
+                            }
+                        }, 680);
+                    })(i);
+                }
+            }
+
+            function triggerModalShake() {
+                modalBox.classList.remove('animate-shake');
+                modalBox.classList.remove('animate-modal-pop');
+                void modalBox.offsetWidth;
+                modalBox.classList.add('animate-shake');
+            }
+
+            function updateUpsetDialog() {
+                noAttempts++;
+                setBearState('sad');
+
+                var index = (noAttempts - 1) % upsetDialogs.length;
+                var dialog = upsetDialogs[index];
+
+                attemptCounter.textContent = 'Heartbreak attempts: ' + noAttempts;
+                modalEmoji.textContent = dialog.emoji;
+
+                if (noAttempts <= upsetDialogs.length) {
+                    modalTitle.textContent = dialog.title;
+                    modalMessage.textContent = dialog.message;
+                } else {
+                    modalTitle.textContent = 'Still No?! (Attempt #' + noAttempts + ')';
+                    modalMessage.textContent = dialog.message + ' I will literally never give up on you! 🥺💖';
+                }
+
+                modalYesBtn.textContent = dialog.yesText;
+                modalStillNoBtn.textContent = dialog.noText;
+
+                // Gently grow the modal "Yes" button, safely capped so it never overflows iPhone screens
+                var fontSize = Math.min(17 + noAttempts * 0.6, 21);
+                var padY = Math.min(14 + noAttempts * 0.8, 20);
+                modalYesBtn.style.fontSize = fontSize + 'px';
+                modalYesBtn.style.paddingTop = padY + 'px';
+                modalYesBtn.style.paddingBottom = padY + 'px';
+
+                // Pop emoji
+                modalEmoji.style.transform = 'scale(1.22)';
+                setTimeout(function () {
+                    modalEmoji.style.transform = 'scale(1)';
+                }, 180);
+            }
+
+            function openUpsetModal() {
+                isModalOpen = true;
+                escapeHint.classList.add('hidden');
+                updateUpsetDialog();
+                upsetModal.classList.add('is-open');
+                modalBox.classList.remove('animate-shake');
+                modalBox.classList.add('animate-modal-pop');
+                spawnModalTearBurst();
+            }
+
+            // Clicking "No" on main card
+            noBtn.addEventListener('click', function () {
+                openUpsetModal();
+            });
+
+            // Clicking "Still No" inside modal NEVER closes it
+            modalStillNoBtn.addEventListener('click', function () {
+                escapeHint.classList.add('hidden');
+                updateUpsetDialog();
+                triggerModalShake();
+                spawnModalTearBurst();
+            });
+
+            // Prevent dismissing modal by tapping backdrop
+            upsetModal.addEventListener('click', function (e) {
+                if (e.target === upsetModal) {
+                    escapeHint.classList.remove('hidden');
+                    triggerModalShake();
+                }
+            });
+
+            // Prevent dismissing modal with Escape key
+            document.addEventListener('keydown', function (e) {
+                if ((e.key === 'Escape' || e.keyCode === 27) && isModalOpen) {
+                    e.preventDefault();
+                    escapeHint.classList.remove('hidden');
+                    triggerModalShake();
+                }
+            });
+
+            // --- 4. Grand Celebration Logic ---
+            function startCelebration() {
+                isModalOpen = false;
+                isCelebrating = true;
+
+                upsetModal.classList.remove('is-open');
+                setBearState('ecstatic');
+                topBadge.innerHTML = '<span>🎉</span><span>Best Decision Ever!</span>';
+                questionView.classList.add('hidden');
+                celebrationView.classList.remove('hidden');
+
+                resizeCanvas();
+                spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 100);
+                if (!celebrationAnimId) {
+                    animateCelebration();
+                }
+            }
+
+            yesBtn.addEventListener('click', startCelebration);
+            modalYesBtn.addEventListener('click', startCelebration);
+
+            replayBtn.addEventListener('click', function () {
+                isCelebrating = false;
+                noAttempts = 0;
+
+                modalYesBtn.style.fontSize = '';
+                modalYesBtn.style.paddingTop = '';
+                modalYesBtn.style.paddingBottom = '';
+
+                if (celebrationAnimId) {
+                    cancelAnimationFrame(celebrationAnimId);
+                    celebrationAnimId = null;
+                }
+                particles = [];
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                setBearState('hopeful');
+                topBadge.innerHTML = '<span>💌</span><span>A Special Question For You</span>';
+                celebrationView.classList.add('hidden');
+                questionView.classList.remove('hidden');
+            });
+
+            // --- 5. Retina-Crisp Canvas Fireworks & Hearts Engine ---
+            var celebrationColors = ['#f43f5e', '#ec4899', '#fb7185', '#f472b6', '#fbbf24', '#c084fc', '#ffffff'];
+
+            function resizeCanvas() {
+                var dpr = window.devicePixelRatio || 1;
+                var w = window.innerWidth;
+                var h = window.innerHeight;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+
+            function spawnBurst(x, y, count) {
+                var i;
+                for (i = 0; i < count; i++) {
+                    var angle = Math.random() * Math.PI * 2;
+                    var speed = 2 + Math.random() * 8;
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 2.5,
+                        size: 6 + Math.random() * 8,
+                        color: celebrationColors[Math.floor(Math.random() * celebrationColors.length)],
+                        type: Math.random() < 0.48 ? 'heart' : 'confetti',
+                        rotation: Math.random() * 360,
+                        rotationSpeed: (Math.random() - 0.5) * 10,
+                        opacity: 1,
+                        gravity: 0.14 + Math.random() * 0.07
+                    });
+                }
+            }
+
+            function drawHeart(context, x, y, size, color, rotation, opacity) {
+                context.save();
+                context.translate(x, y);
+                context.rotate((rotation * Math.PI) / 180);
+                context.globalAlpha = opacity;
+                context.fillStyle = color;
+                context.beginPath();
+                var topCurveHeight = size * 0.3;
+                context.moveTo(0, topCurveHeight);
+                context.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+                context.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.2, 0, size);
+                context.bezierCurveTo(0, (size + topCurveHeight) / 1.2, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+                context.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+                context.closePath();
+                context.fill();
+                context.restore();
+            }
+
+            function animateCelebration() {
+                if (!isCelebrating) {
+                    return;
+                }
+
+                var w = window.innerWidth;
+                var h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+
+                if (Math.random() < 0.045) {
+                    spawnBurst(Math.random() * w, Math.random() * (h * 0.55), 24);
+                }
+
+                var i;
+                for (i = particles.length - 1; i >= 0; i--) {
+                    var p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.99;
+                    p.rotation += p.rotationSpeed;
+                    p.opacity -= 0.007;
+
+                    if (p.opacity <= 0 || p.y > h + 30) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (p.type === 'heart') {
+                        drawHeart(ctx, p.x, p.y, p.size, p.color, p.rotation, p.opacity);
+                    } else {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.globalAlpha = p.opacity;
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+                        ctx.restore();
+                    }
+                }
+
+                celebrationAnimId = requestAnimationFrame(animateCelebration);
+            }
+
+            // Initialize Immediately
+            resizeCanvas();
+            initBackgroundEffects();
+        })();
+    </script>
+</body>
+</html>
